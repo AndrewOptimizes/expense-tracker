@@ -1,36 +1,44 @@
-# 0. import the json module
+# import json
 import json
 
-# 1. build expense 1 as a dict (4 keys: amount, category, date, note)
-expense1 = {
-    "amount": 12.50,
-    "category": "groceries",
-    "date": "2026-12-12",
-    "note": "bread and milk"
+# FUNCTION load_expenses():
+#     open expenses.json for reading, json.load it, return the list
+def load_expenses():
+    with open("expenses.json", "r") as f:
+        loaded = json.load(f)
+    return loaded
+
+
+# FUNCTION save_expenses(expenses):
+#     open expenses.json for writing, json.dump the list into it (returns nothing)
+def save_expenses(expenses):
+    with open("expenses.json", "w") as f:
+        json.dump(expenses, f, indent=2)
+
+
+# --- main code (not indented, runs when you run the file) ---
+# 1. call load_expenses() and store the result in a variable
+records = load_expenses()
+
+# 2. build ONE new expense dict
+expenses_new = {
+    "amount": 6.66,
+    "category": "books",
+    "date": "2026-12-31",
+    "note": "fiction novels",
 }
-# 2. build expense 2 as a dict
-expense2 = {
-    "amount": 25.00,
-    "category": "movies",
-    "date": "2026-12-20",
-    "note": "Movie - Dune"
-}
-# 3. make an empty list, then append both expenses
-expenses = []
-expenses.append(expense1)
-expenses.append(expense2)
 
-# 4. SAVE: open expenses.json for writing and json.dump the list into it
-with open("expenses.json", "w") as f:
-    json.dump(expenses, f, indent=2)
+# 3. append it to the list
+records.append(expenses_new)
 
-# 5. LOAD: open expenses.json for reading and json.load it into a new variable
-with open("expenses.json", "r") as f:
-    loaded = json.load(f)
+# 4. call save_expenses(...) with the list
+save_expenses(records)
 
-# 6. print how many expenses were loaded
-print(len(loaded))
+# 5. print how many expenses there are now
+print(len(records))
 
-# 7. print the category of the second loaded expense
-print(loaded[1]["category"])
+
+
+
+
 
