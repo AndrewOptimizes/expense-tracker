@@ -43,6 +43,10 @@ list_parser = subparser.add_parser("list")
 delete_parser = subparser.add_parser("delete")
 delete_parser.add_argument("position", type=int)
 
+# E. (before parse_args) add a "summary" subcommand with: --month (required, e.g. 2026-12)
+summary_parser = subparser.add_parser("summary")
+summary_parser.add_argument("--month", required=True)
+
 # 3. parse the args
 args = parser.parse_args()
 
@@ -107,3 +111,38 @@ elif args.command == "delete":
     removed = expenses.pop(index)
     save_expenses(expenses)
     print(f"Deleted #{args.position} {removed['date']} {removed['category']} ${removed['amount']:.2f}. You now have {len(expenses)} expenses.")
+
+
+
+
+
+# F. (after your delete block) elif the command is "summary":
+#      1. load the expenses
+#      2. make an empty dict for the totals
+#      3. loop through the expenses:
+#           if this expense's date starts with args.month:
+#               if its category is already in the totals, add its amount to that total
+#               else, put the category in the totals with its amount
+#      4. if the totals are empty, print e.g. "No expenses in 2026-12." (use args.month)
+#      5. else, print a heading, then loop through the totals with .items() and print one line each:
+#           Summary for 2026-12
+#           groceries: $12.50
+
+elif args.command == "summary":
+    expenses = load_expenses()
+    totals = {}
+    for expense in expenses:
+        if expense['date'].startswith(args.month):
+            category = expense['category']
+            if category in totals:
+                totals[category] += expense['amount']
+            else:
+                totals[category] = expense['amount']
+        
+    if totals:
+        print(f"Summary for {args.month}")
+        for category, amount in totals.items():
+            print(f"{category} : ${amount:.2f}")
+    else:
+        print(f"No expenses in {args.month}.")
+
