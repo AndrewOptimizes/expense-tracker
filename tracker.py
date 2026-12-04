@@ -16,6 +16,10 @@ def save_expenses(expenses):
     with open("expenses.json", "w") as f:
         json.dump(expenses, f, indent=2)
 
+
+
+
+
 # --- main code ---
 # 1. create the parser and the subparsers (dest="command")
 parser = argparse.ArgumentParser()
@@ -30,6 +34,10 @@ expense_parser.add_argument("category")
 expense_parser.add_argument("date")
 expense_parser.add_argument("--note")
 
+
+# A. (before parse_args) add a "list" subcommand: it needs no arguments
+list_parser = subparser.add_parser("list")
+
 # 3. parse the args
 args = parser.parse_args()
 
@@ -42,18 +50,36 @@ args = parser.parse_args()
 #      d. print a confirmation, e.g. "Added. You now have 6 expenses."
 
 if args.command == "add":
-    loaded = load_expenses()
+    expenses = load_expenses()
     new_expense = {
         "amount": args.amount,
         "category": args.category,
         "date": args.date,
         "note": args.note,
     }
-    loaded.append(new_expense)
-    save_expenses(loaded)
-    expense_count = len(loaded)
+    expenses.append(new_expense)
+    save_expenses(expenses)
+    expense_count = len(expenses)
     print(f"Added. You now have {expense_count} expenses.")
 
 
 
 
+
+# B. (after your add block) elif the command is "list":
+#      1. load the expenses
+#      2. if the list is empty, print "No expenses yet."
+#      3. else, loop through them with enumerate and print one line each, like:
+#           #1  2026-12-12  groceries  $12.50  (bread and milk)
+#           #7  2026-12-03  taxi  $20.00
+
+elif args.command == "list":
+    expenses = load_expenses()
+    if expenses:
+        for number, expense in enumerate(expenses, start=1):
+            if expense['note']:
+                print(f"#{number} {expense['date']} {expense['category']} ${expense['amount']:.2f} ({expense['note']})")
+            else: 
+                print(f"#{number} {expense['date']} {expense['category']} ${expense['amount']:.2f}")
+    else:
+        print("No expenses yet.")
