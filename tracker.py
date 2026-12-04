@@ -35,8 +35,13 @@ expense_parser.add_argument("date")
 expense_parser.add_argument("--note")
 
 
+
 # A. (before parse_args) add a "list" subcommand: it needs no arguments
 list_parser = subparser.add_parser("list")
+
+# C. (before parse_args) add a "delete" subcommand with one argument: number (an int)
+delete_parser = subparser.add_parser("delete")
+delete_parser.add_argument("position", type=int)
 
 # 3. parse the args
 args = parser.parse_args()
@@ -83,3 +88,22 @@ elif args.command == "list":
                 print(f"#{number} {expense['date']} {expense['category']} ${expense['amount']:.2f}")
     else:
         print("No expenses yet.")
+
+
+
+
+
+# D. (after your list block) elif the command is "delete":
+#      1. load the expenses
+#      2. turn the # the user typed into a Python index
+#      3. pop the expense at that index and store what pop hands back
+#      4. save the expenses
+#      5. print a confirmation using the removed expense, e.g.
+#           Deleted #4: 2026-12-31 books $6.66. You now have 7 expenses.
+
+elif args.command == "delete":
+    expenses = load_expenses()
+    index = args.position - 1
+    removed = expenses.pop(index)
+    save_expenses(expenses)
+    print(f"Deleted #{args.position} {removed['date']} {removed['category']} ${removed['amount']:.2f}. You now have {len(expenses)} expenses.")
