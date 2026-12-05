@@ -1,13 +1,25 @@
 # import 
 import json
 import argparse
+from datetime import datetime
+
+
+# H. (7b, top of the file, with the other imports) import datetime from the datetime module
+
 
 # FUNCTION load_expenses():
 #     open expenses.json for reading, json.load it, return the list
 def load_expenses():
-    with open("expenses.json", "r") as f:
-        loaded = json.load(f)
-    return loaded
+    try:
+        with open("expenses.json", "r") as f:
+            loaded = json.load(f)
+        return loaded
+    except FileNotFoundError:
+        return[]
+
+# G. (7a) In load_expenses(): put your current lines inside a try
+#      try: open expenses.json, json.load it, return the list
+#      except FileNotFoundError: return an empty list
 
 
 # FUNCTION save_expenses(expenses):
@@ -17,6 +29,15 @@ def save_expenses(expenses):
         json.dump(expenses, f, indent=2)
 
 
+# FUNCTION is_valid_date(text):
+#      try: read text as a date with datetime.strptime and the pattern "%Y-%m-%d", then return True
+#      except ValueError: return False
+def is_valid_date(text):
+    try:
+        datetime.strptime(text, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
 
 
 
@@ -59,19 +80,26 @@ args = parser.parse_args()
 #      d. print a confirmation, e.g. "Added. You now have 6 expenses."
 
 if args.command == "add":
-    expenses = load_expenses()
-    new_expense = {
-        "amount": args.amount,
-        "category": args.category,
-        "date": args.date,
-        "note": args.note,
-    }
-    expenses.append(new_expense)
-    save_expenses(expenses)
-    expense_count = len(expenses)
-    print(f"Added. You now have {expense_count} expenses.")
+    if not is_valid_date(args.date):
+        print(f"Bad date: {args.date}. Use YYYY-MM-DD, e.g. 2026-12-04.")
+    else:
+        expenses = load_expenses()
+        new_expense = {
+            "amount": args.amount,
+            "category": args.category,
+            "date": args.date,
+            "note": args.note,
+        }
+        expenses.append(new_expense)
+        save_expenses(expenses)    
+        expense_count = len(expenses)
+        print(f"Added. You now have {expense_count} expenses.")
 
-
+# J. (7b, first thing inside your add block)
+#      if the date is NOT valid:
+#          print e.g. "Bad date: 2026-13-01. Use YYYY-MM-DD, e.g. 2026-12-04."
+#      else:
+#          your existing add code (load, build, append, save, print), moved one level in
 
 
 
@@ -107,10 +135,14 @@ elif args.command == "list":
 
 elif args.command == "delete":
     expenses = load_expenses()
-    index = args.position - 1
-    removed = expenses.pop(index)
-    save_expenses(expenses)
-    print(f"Deleted #{args.position} {removed['date']} {removed['category']} ${removed['amount']:.2f}. You now have {len(expenses)} expenses.")
+    expense_count = len(expenses)
+    if args.position <1 or args.position>expense_count:
+        print(f"No expense #{args.position}. You have {expense_count} expenses.")
+    else:
+        index = args.position - 1
+        removed = expenses.pop(index)
+        save_expenses(expenses)
+        print(f"Deleted #{args.position} {removed['date']} {removed['category']} ${removed['amount']:.2f}. You now have {len(expenses)} expenses.")
 
 
 
@@ -146,3 +178,18 @@ elif args.command == "summary":
     else:
         print(f"No expenses in {args.month}.")
 
+
+
+
+
+
+
+
+
+
+
+# K. (7c, in your delete block, right after loading)
+#      if the position is below 1 or above how many expenses there are:
+#          print e.g. "No expense #99. You have 6 expenses."
+#      else:
+#          your existing delete code (index, pop, save, print), moved one level in
